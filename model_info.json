@@ -1,0 +1,57 @@
+{
+    "model_name": "RandomForestClassifier",
+    "model_version": "1.0.0",
+    "author": "Ayman Temsamani",
+    "dataset": "Iris (Scikit-learn)",
+    "n_samples_total": 150,
+    "n_train_eval": 120,
+    "n_test_eval": 30,
+    "hyperparameters": {
+        "n_estimators": 100,
+        "random_state": 42,
+        "test_size": 0.2,
+        "stratify": true
+    },
+    "evaluation": {
+        "accuracy": 0.9,
+        "accuracy_percent": 90.0,
+        "correct_predictions": 27,
+        "errors": 3,
+        "confusion_matrix": [
+            [
+                10,
+                0,
+                0
+            ],
+            [
+                0,
+                9,
+                1
+            ],
+            [
+                0,
+                2,
+                8
+            ]
+        ]
+    },
+    "feature_names": [
+        "sepal_length",
+        "sepal_width",
+        "petal_length",
+        "petal_width"
+    ],
+    "feature_importances": {
+        "sepal_length": 0.1163,
+        "sepal_width": 0.015,
+        "petal_length": 0.4315,
+        "petal_width": 0.4372
+    },
+    "classes": [
+        "setosa",
+        "versicolor",
+        "virginica"
+    ],
+    "sklearn_version": "1.4.0",
+    "trained_at": "2026-12-05T17:47:29.951823+00:00"
+}
