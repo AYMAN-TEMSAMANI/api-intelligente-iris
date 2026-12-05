@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iris AI Classifier — Ayman Temsamani</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --nav: #0f172a;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --soft-blue: #eff6ff;
+      --soft-blue-border: #93c5fd;
+      --green-bg: #dcfce7;
+      --green-text: #15803d;
+      --red-bg: #fee2e2;
+      --red-text: #b91c1c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      background: var(--nav);
+      color: #fff;
+      padding: 16px 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+    .brand h1 { font-size: 1.3rem; font-weight: 700; }
+    .brand span { color: #94a3b8; font-size: 0.92rem; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #14532d;
+      border: 1px solid #22c55e;
+      color: #dcfce7;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
+    main {
+      max-width: 1200px;
+      margin: 28px auto;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 26px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    h2 { font-size: 1.15rem; font-weight: 700; }
+    .subtitle { color: var(--muted); font-size: 0.86rem; margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 6px; }
+    .input-wrap { position: relative; }
+    input[type="number"], input[type="password"] {
+      width: 100%;
+      padding: 10px 40px 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      font-size: 0.96rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--text);
+    }
+    input:focus { outline: none; border-color: var(--primary); background: #fff; }
+    .unit {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.82rem;
+      color: #94a3b8;
+    }
+    .presets { display: flex; gap: 10px; margin: 10px 0 22px; flex-wrap: wrap; }
+    .preset-btn {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .preset-btn.active, .preset-btn:hover {
+      background: #dbeafe;
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+    .cta {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cta:hover { background: var(--primary-dark); }
+    .status-badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .status-badge.ok { background: var(--green-bg); color: var(--green-text); }
+    .status-badge.err { background: var(--red-bg); color: var(--red-text); }
+    .hero {
+      background: var(--soft-blue);
+      border: 1.5px solid var(--soft-blue-border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 16px 0 22px;
+    }
+    .hero-label { font-size: 0.74rem; font-weight: 700; color: var(--primary); letter-spacing: 0.05em; }
+    .hero-species { font-size: 1.9rem; font-weight: 800; margin: 4px 0; text-transform: capitalize; }
+    .hero-meta { font-size: 0.86rem; color: #334155; }
+    .prob-item { margin-bottom: 14px; }
+    .prob-row { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
+    .bar-bg { height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; background: var(--primary); border-radius: 999px; transition: width 0.3s ease; }
+    pre {
+      margin-top: 8px;
+      background: #0f172a;
+      color: #86efac;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      overflow-x: auto;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Iris AI Classifier</h1>
+      <span>| API REST Intelligente — Ayman Temsamani (EMSI Tanger)</span>
+    </div>
+    <div class="pill" id="healthPill">
+      <span class="dot"></span>
+      <span id="healthText">Vérification API...</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Paramètres morphologiques de la fleur (cm)</h2>
+      <p class="subtitle">Saisissez les 4 mesures validées par Pydantic (0 &lt; valeur ≤ 10)</p>
+
+      <div class="grid-2">
+        <div>
+          <label for="sl">Longueur sépale (sepal_length)</label>
+          <div class="input-wrap">
+            <input id="sl" type="number" step="0.1" value="6.3" />
+            <span class="unit">cm</span>
+          </div>
+        </div>
+        <div>
+          <label for="sw">Largeur sépale (sepal_width)</label>
+          <div class="input-wrap">
+            <input id="sw" type="number" step="0.1" value="3.3" />
+            <span class="unit">cm</span>
+          </div>
+        </div>
+        <div>
+          <label for="pl">Longueur pétale (petal_length)</label>
+          <div class="input-wrap">
+            <input id="pl" type="number" step="0.1" value="6.0" />
+            <span class="unit">cm</span>
+          </div>
+        </div>
+        <div>
+          <label for="pw">Largeur pétale (petal_width)</label>
+          <div class="input-wrap">
+            <input id="pw" type="number" step="0.1" value="2.5" />
+            <span class="unit">cm</span>
+          </div>
+        </div>
+      </div>
+
+      <label for="apiKey">Clé d'authentification (En-tête HTTP X-API-Key)</label>
+      <div class="input-wrap" style="margin-bottom: 18px;">
+        <input id="apiKey" type="password" placeholder="Entrez votre clé API locale..." />
+      </div>
+
+      <label>Exemples rapides :</label>
+      <div class="presets">
+        <button class="preset-btn" onclick="applyPreset(5.1, 3.5, 1.4, 0.2, this)">Iris Setosa</button>
+        <button class="preset-btn" onclick="applyPreset(6.4, 3.2, 4.5, 1.5, this)">Iris Versicolor</button>
+        <button class="preset-btn active" onclick="applyPreset(6.3, 3.3, 6.0, 2.5, this)">Iris Virginica</button>
+      </div>
+
+      <button class="cta" onclick="runPrediction()">Lancer la prédiction (POST /predict)</button>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Résultat de la prédiction</h2>
+        <span class="status-badge" id="statusBadge">En attente</span>
+      </div>
+
+      <div class="hero">
+        <div class="hero-label">ESPÈCE PRÉDITE</div>
+        <div class="hero-species" id="predSpecies">—</div>
+        <div class="hero-meta" id="predMeta">En attente d'une requête POST /predict</div>
+      </div>
+
+      <h3 style="font-size: 0.94rem; margin-bottom: 14px;">Distribution des probabilités par classe</h3>
+
+      <div class="prob-item">
+        <div class="prob-row"><span>Iris Setosa</span><span id="pSetosa">0.0 %</span></div>
+        <div class="bar-bg"><div class="bar-fill" id="bSetosa"></div></div>
+      </div>
+      <div class="prob-item">
+        <div class="prob-row"><span>Iris Versicolor</span><span id="pVersicolor">0.0 %</span></div>
+        <div class="bar-bg"><div class="bar-fill" id="bVersicolor"></div></div>
+      </div>
+      <div class="prob-item">
+        <div class="prob-row"><span>Iris Virginica</span><span id="pVirginica">0.0 %</span></div>
+        <div class="bar-bg"><div class="bar-fill" id="bVirginica"></div></div>
+      </div>
+
+      <label style="margin-top: 18px;">Réponse JSON brute retournée par FastAPI</label>
+      <pre id="rawJson">{ "info": "Cliquez sur Lancer la prédiction" }</pre>
+    </section>
+  </main>
+
+  <script>
+    async function checkHealth() {
+      try {
+        const res = await fetch('/health');
+        const data = await res.json();
+        if (res.ok && data.model_loaded) {
+          document.getElementById('healthText').textContent = `API OK • ${data.rate_limiter} 5 req/min`;
+        }
+      } catch (e) {
+        document.getElementById('healthText').textContent = 'API hors ligne';
+      }
+    }
+
+    function applyPreset(sl, sw, pl, pw, btn) {
+      document.getElementById('sl').value = sl;
+      document.getElementById('sw').value = sw;
+      document.getElementById('pl').value = pl;
+      document.getElementById('pw').value = pw;
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    async function runPrediction() {
+      const badge = document.getElementById('statusBadge');
+      const payload = {
+        sepal_length: parseFloat(document.getElementById('sl').value),
+        sepal_width: parseFloat(document.getElementById('sw').value),
+        petal_length: parseFloat(document.getElementById('pl').value),
+        petal_width: parseFloat(document.getElementById('pw').value),
+      };
+      const apiKey = document.getElementById('apiKey').value;
+
+      try {
+        const res = await fetch('/predict', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-API-Key': apiKey,
+          },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        document.getElementById('rawJson').textContent = JSON.stringify(data, null, 2);
+
+        if (res.ok) {
+          badge.className = 'status-badge ok';
+          badge.textContent = `HTTP ${res.status} OK`;
+          document.getElementById('predSpecies').textContent = `Iris ${data.prediction}`;
+          document.getElementById('predMeta').textContent =
+            `Score de confiance : ${(data.confidence * 100).toFixed(1)}% • Modèle : RandomForestClassifier v${data.model_version}`;
+
+          const p = data.probabilities || {};
+          const setBar = (idTxt, idBar, val) => {
+            const pct = ((val || 0) * 100).toFixed(1);
+            document.getElementById(idTxt).textContent = `${pct} %`;
+            document.getElementById(idBar).style.width = `${pct}%`;
+          };
+          setBar('pSetosa', 'bSetosa', p.setosa);
+          setBar('pVersicolor', 'bVersicolor', p.versicolor);
+          setBar('pVirginica', 'bVirginica', p.virginica);
+        } else {
+          badge.className = 'status-badge err';
+          badge.textContent = `HTTP ${res.status}`;
+          document.getElementById('predSpecies').textContent = 'Erreur';
+          document.getElementById('predMeta').textContent =
+            typeof data.detail === 'string' ? data.detail : 'Entrée invalide ou accès refusé';
+        }
+      } catch (err) {
+        badge.className = 'status-badge err';
+        badge.textContent = 'Erreur réseau';
+        document.getElementById('rawJson').textContent = String(err);
+      }
+    }
+
+    checkHealth();
+  </script>
+</body>
+</html>
