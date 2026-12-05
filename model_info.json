@@ -52,6 +52,6 @@
         "versicolor",
         "virginica"
     ],
-    "sklearn_version": "1.4.0",
-    "trained_at": "2026-12-05T17:47:29.951823+00:00"
+    "sklearn_version": "1.9.1",
+    "trained_at": "2026-12-05T18:03:55.675577+00:00"
 }
